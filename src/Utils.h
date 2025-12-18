@@ -100,7 +100,9 @@ inline std::size_t idx4D(std::size_t idx3, std::size_t idx2, std::size_t idx1, s
 inline qa_t quantize(fp32 fp32_val, fp32 si) {
     fp32 float_out = fp32_val * si;
     int32_t q_value = static_cast<int32_t>(std::round(float_out));
-    return static_cast<qa_t>(std::min(std::max(q_value, 0), 255));
+    if (q_value > 255) return 255;
+    if (q_value < 0) return 0;
+    return static_cast<qa_t>(q_value);
 }
 
 inline fp32 dequantize(int32_t q_value, fp32 sw, fp32 si) {
@@ -110,7 +112,10 @@ inline fp32 dequantize(int32_t q_value, fp32 sw, fp32 si) {
 inline qa_t requantize(fp32 fp32_value, fp32 so) {
     fp32 float_out = fp32_value * (so);
     int32_t q_value = static_cast<int32_t>(std::round(float_out));
-    return static_cast<qa_t>(std::min(std::max(q_value, 0), 255));
+    if (q_value > 255) return 255;
+    if (q_value < 0) return 0;
+    return static_cast<qa_t>(q_value);
+    // return static_cast<qa_t>(std::min(std::max(q_value, 0), 255));
 }
 
 

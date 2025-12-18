@@ -81,25 +81,25 @@ void ConvolutionalLayer::computeTiled(const LayerData& dataIn) const {
     const int32_t* bias = this->getBiasData().data_<int32_t>();
     qa_t* output_q = this->getOutputData().data_<qa_t>();
 
-    constexpr std::size_t OC_TILE = 2; // output channels
-    // constexpr std::size_t OW_TILE = 4;   // output channels
-    // constexpr std::size_t OH_TILE = 4;   // output height
+    constexpr std::size_t OC_TILE = 32; // output channels
+    constexpr std::size_t OW_TILE = 32;   // output channels
+    constexpr std::size_t OH_TILE = 32;   // output height
 
     const bool first = this->isFirstLayer();
 
     // ---- Output tiling ----
     for (std::size_t oc0 = 0; oc0 < out_channels; oc0 += OC_TILE) {
-        // for (std::size_t oh0 = 0; oh0 < out_height; oh0 += OH_TILE) {
-            // for (std::size_t ow0 = 0; ow0 < out_width; ow0 += OW_TILE) {
+        for (std::size_t oh0 = 0; oh0 < out_height; oh0 += OH_TILE) {
+            for (std::size_t ow0 = 0; ow0 < out_width; ow0 += OW_TILE) {
 
                 std::size_t oc_max = std::min(oc0 + OC_TILE, out_channels);
-                // std::size_t oh_max = std::min(oh0 + OH_TILE, out_height);
-                // std::size_t ow_max = std::min(ow0 + OW_TILE, out_width);
+                std::size_t oh_max = std::min(oh0 + OH_TILE, out_height);
+                std::size_t ow_max = std::min(ow0 + OW_TILE, out_width);
                 for (std::size_t out_c = oc0; out_c < oc_max; ++out_c) {
-                    // for (std::size_t out_h = oh0; out_h < oh_max; ++out_h) {
-                    //     for (std::size_t out_w = ow0; out_w < ow_max; ++out_w) {
-                    for (std::size_t out_h = 0; out_h < out_height; ++out_h) {
-                        for (std::size_t out_w = 0; out_w < out_width; ++out_w) {
+                    for (std::size_t out_h = oh0; out_h < oh_max; ++out_h) {
+                        for (std::size_t out_w = ow0; out_w < ow_max; ++out_w) {
+                    // for (std::size_t out_h = 0; out_h < out_height; ++out_h) {
+                    //     for (std::size_t out_w = 0; out_w < out_width; ++out_w) {
                             int32_t elem_sum = 0;
                             // ---- Compute tile ----
                         
@@ -140,8 +140,8 @@ void ConvolutionalLayer::computeTiled(const LayerData& dataIn) const {
                             output_q[idx3D(out_h, out_w, out_c,
                                         out_width, out_channels)] = requant;
                             
-                        // }
-                    // }
+                        }
+                    }
                 }
             }
         }

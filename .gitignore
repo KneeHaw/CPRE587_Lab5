@@ -45,6 +45,7 @@ sim_build/*
 sim_build/**
 */sim_build/*
 */sim_build/**
+workspace_file_transfer
 
 # External
 *.tar.gz

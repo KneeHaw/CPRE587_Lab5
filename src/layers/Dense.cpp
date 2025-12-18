@@ -54,8 +54,8 @@ void LinearLayer::computeTiled(const LayerData& dataIn) const {
     fp32 sw = this->getQuantParams().getWeightScale();
     fp32 so = this->getQuantParams().getOutputScale();
 
-    constexpr std::size_t OUT_TILE = 2;
-    constexpr std::size_t IN_TILE  = 2;    
+    constexpr std::size_t OUT_TILE = 132;
+    constexpr std::size_t IN_TILE  = 132;    
 
     // ---- Raw pointers ----
     const qa_t* input  = dataIn.data_<qa_t>();
